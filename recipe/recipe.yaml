@@ -2,7 +2,7 @@
 schema_version: 1
 
 context:
-  version: "0.7.2"
+  version: "0.7.3"
   vale_name: Google
   summary: Google rules for vale grammar and style checker
   # well-known
@@ -20,7 +20,7 @@ package:
 
 source:
   url: https://github.com/errata-ai/${{ vale_name }}/releases/download/v${{ version }}/${{ vale_name }}.zip
-  sha256: c1f61ae1c4cee3f2c2ffb2912fbbdff48a02c0e47e114dfd6435b15438171d97
+  sha256: 251089bb29cc31fb604a763f54ef4fa00cd148a377af5e86bfa5dc4410bda524
   target_directory: ${{ vale_name }}
 
 build:
