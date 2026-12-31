@@ -2,17 +2,12 @@
 schema_version: 1
 
 context:
-  version: "0.8.0"
+  version: "0.9.0"
   vale_name: Google
+  vale_min: "3.4.1"
   summary: Google rules for vale grammar and style checker
   # well-known
   styles: share/vale/styles
-  # os
-  export: ${{ "export" if unix else "set " }}
-  mkdir_p: ${{ "mkdir -p" if unix else "md" }}
-  slash: ${{ "/" if unix else "\\" }}
-  cp_r: ${{ "cp -r" if unix else "copy" }}
-  os_styles: ${{ slash }}${{ styles | split("/") | join(slash) }}${{ slash }}
 
 package:
   name: vale-styles-google
@@ -20,34 +15,40 @@ package:
 
 source:
   url: https://github.com/errata-ai/${{ vale_name }}/releases/download/v${{ version }}/${{ vale_name }}.zip
-  sha256: b30d78b6a574c998dacb96a42c67b7820160ec570d8ea19dc2d322b227ca78f1
+  sha256: d3256bb42648c90fe720d3b21eba54bd24f052b9af3dac3679c581b1891d0668
   target_directory: ${{ vale_name }}
 
 build:
   number: 0
   noarch: generic
   script:
-    - ${{ mkdir_p }} "${{ PREFIX }}${{ os_styles }}}"
-    - ${{ cp_r }} "${{ vale_name }}" "${{ PREFIX }}${{ os_styles }}${{ slash }}${{ vale_name }}"
+    interpreter: python
+    content: |-
+      import shutil, pathlib
+      src = pathlib.Path("${{ SRC_DIR }}") / "${{ vale_name }}"
+      dest = pathlib.Path("${{ PREFIX }}") / f"${{ styles }}/{src.name}"
+      dest.parent.mkdir(parents=True, exist_ok=True)
+      shutil.copytree(src, dest)
 
 requirements:
+  build:
+    - python *
   run:
-    - vale
+    - vale >=${{ vale_min }}
 
 tests:
   - package_contents:
       strict: true
       files:
-        - ${{ styles }}/${{ vale_name }}/*.yml
-        - ${{ styles }}/${{ vale_name }}/*.txt
-        - ${{ styles }}/${{ vale_name }}/LICENSE
-        - ${{ styles }}/${{ vale_name }}/meta.json
+        - ${{ styles }}/${{ vale_name }}/*.{yml,txt}
+        - ${{ styles }}/${{ vale_name }}/{LICENSE,meta.json}
   - requirements:
       run:
         - pytest
     script:
       env:
         VALE_PKG_NAME: ${{ vale_name }}
+        VALE_MIN: ${{ vale_min }}
       file: run_test.py
 
 about:
